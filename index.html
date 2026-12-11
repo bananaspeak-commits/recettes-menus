@@ -48,6 +48,10 @@ h1 i{font-style:normal;color:#fff3c4}
 .note{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--sunS);color:var(--ink);font-size:14px}.note:empty{display:none}
 .layout{display:grid;gap:28px;margin-top:14px}
 body:not([data-tab=recettes]) #vRec{display:none}body[data-tab=recettes] #vWeek{display:none}
+body:not([data-tab=reglages]) #vSet{display:none}body[data-tab=reglages] #vWeek,body[data-tab=reglages] #side{display:none}body[data-tab=reglages] .layout{grid-template-columns:minmax(0,1fr)!important}
+#vSet{background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--sh);max-width:680px}
+#vSet h3{font-size:22px;margin:0 0 6px;font-weight:900}
+.tabs button{padding:0 6px}
 @media(min-width:1000px){.layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}#side{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 88px);overflow:auto}.tabs .tc{display:none}}
 @media(max-width:999px){body:not([data-tab=courses]) #side{display:none}body[data-tab=courses] #vWeek,body[data-tab=courses] #vRec{display:none}}
 h2{font-size:24px;line-height:1.15;margin:0;font-weight:900}
@@ -56,8 +60,8 @@ h2{font-size:24px;line-height:1.15;margin:0;font-weight:900}
 .ic{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line2);background:var(--bg);font-size:20px;font-weight:900;cursor:pointer}
 </style>
 <div class="wrap">
-<header class="top"><div><h1>Recettes <i>&amp;</i> menus</h1><small>Les repas de la semaine, sans prise de tête</small></div><span class="deco" aria-hidden="true">🍝🥗🍲🥞</span><button class="foyer" id="foyer" data-act="settings">Foyer</button></header>
-<nav class="tabs"><button data-tab="semaine">Semaine</button><button data-tab="recettes">Recettes<span class="n" id="nRec"></span></button><button data-tab="courses" class="tc">Courses<span class="n" id="nCo"></span></button></nav>
+<header class="top"><div><h1>Recettes <i>&amp;</i> menus</h1><small>Les repas de la semaine, sans prise de tête</small></div><span class="deco" aria-hidden="true">🍝🥗🍲🥞</span></header>
+<nav class="tabs"><button data-tab="semaine">Semaine</button><button data-tab="recettes">Recettes<span class="n" id="nRec"></span></button><button data-tab="courses" class="tc">Courses<span class="n" id="nCo"></span></button><button data-tab="reglages">Réglages</button></nav>
 <p class="note" id="note"></p>
 <div class="layout">
 <main>
@@ -97,6 +101,7 @@ h2{font-size:24px;line-height:1.15;margin:0;font-weight:900}
 #side{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--sh);align-self:start}
 .bar h2{font-size:26px}
 </style>
+<section id="vSet"></section>
 <section id="vRec">
 <div class="bar"><h2>Mes recettes</h2><button class="btn pri" data-act="newRec">+ Nouvelle recette</button></div>
 <div class="filters"><input id="q" type="search" placeholder="Chercher une recette ou un ingrédient" aria-label="Chercher"></div>
@@ -250,7 +255,7 @@ function renderCourses(){const c=S.courses[wk()]||{},ck=c.checked||{},ex=c.extra
   let h=RAYONS.filter(r=>by[r]).map(r=>`<div class="ray"><h3>${r}</h3>${by[r].sort((a,b)=>(!!ck[a.id]-!!ck[b.id])||a.n.localeCompare(b.n,'fr')).map(i=>`<label class="it${ck[i.id]?' ok':''}"><input type="checkbox" data-ck="${esc(i.id)}"${ck[i.id]?' checked':''}><span class="q">${i.hasQ?esc(fmtQ(i.q,i.u)):''}</span><span class="nm">${esc(i.n)}<small>${esc(i.from.join(', '))}</small></span></label>`).join('')}</div>`).join('');
   if(ex.length)h+=`<div class="ray"><h3>Ajouts</h3>${ex.map(e=>`<div class="it${e.done?' ok':''}"><input type="checkbox" data-ex="${esc(e.id)}"${e.done?' checked':''} aria-label="${esc(e.t)}"><span class="nm">${esc(e.t)}</span><button class="xdel" data-xdel="${esc(e.id)}" aria-label="Retirer ${esc(e.t)}">×</button></div>`).join('')}</div>`;
   $('#co').innerHTML=h||`<div class="empty" style="margin-top:14px">Choisissez des recettes dans le planning de la semaine : leurs ingrédients s’ajoutent ici automatiquement.</div>`}
-function render(){const s=S.settings;$('#foyer').textContent=`Foyer : ${s.adultes} adulte${s.adultes>1?'s':''}, ${s.enfants} enfant${s.enfants>1?'s':''}`;
+function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
   renderWeek();renderRecs();renderCourses()}
 
@@ -316,8 +321,8 @@ function editRec(id){const r=id?S.recipes[id]:{name:'',cat:'Plat',portions:4,tim
     viewRec(nid);toast('Recette enregistrée')});
   if(id)$('#rdel').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){save('recipes',id,null);closeS();toast('Recette supprimée')}else{b.dataset.sure=1;b.textContent='Confirmer la suppression'}}}
 
-function settingsSheet(){const s=S.settings,ss=sess();
-  openS(`<h3>Mon foyer</h3><p class="mut">Sert à calculer les quantités de la liste de courses.</p>
+function settingsSheet(){const s=S.settings,ss=sess(),V=$('#vSet');
+  V.innerHTML=(`<h3>Mon foyer</h3><p class="mut">Sert à calculer les quantités de la liste de courses.</p>
   <div class="row"><label class="fld"><span>Adultes</span><input id="sa" type="number" min="0" inputmode="numeric" value="${s.adultes}"></label>
   <label class="fld"><span>Enfants</span><input id="se" type="number" min="0" inputmode="numeric" value="${s.enfants}"></label></div>
   <label class="fld"><span>Une part enfant vaut</span><select id="sp">${[[.5,'½ portion adulte'],[.75,'¾ de portion adulte'],[1,'1 portion entière']].map(([v,l])=>`<option value="${v}"${v==s.part?' selected':''}>${l}</option>`).join('')}</select></label>
@@ -337,7 +342,7 @@ function settingsSheet(){const s=S.settings,ss=sess();
   if(ss){$('#cCode').onclick=()=>cp(ss.uid,'Code copié');$('#cSync').onclick=cloudSync;
     $('#cList').onclick=()=>cp('Mes recettes :\n'+Object.values(S.recipes).sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(r=>'- '+r.name+' ('+r.cat+')').join('\n'),'Liste copiée');
     $('#cOut').onclick=()=>{setSess(null);localStorage.removeItem('recettes__uid');cStat('none');settingsSheet()};return}
-  let m='login';sh.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{m=b.dataset.cm;sh.querySelectorAll('[data-cm]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#cP2').hidden=m!=='signup';$('#cGo').textContent=m==='signup'?'Créer mon compte':'Se connecter'});
+  let m='login';V.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{m=b.dataset.cm;V.querySelectorAll('[data-cm]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#cP2').hidden=m!=='signup';$('#cGo').textContent=m==='signup'?'Créer mon compte':'Se connecter'});
   $('#cGo').onclick=async()=>{const e=$('#cEmail').value.trim(),p=$('#cPass').value;if(!e||!p){cStat('err','Entrez votre e-mail et votre mot de passe.');return}
     if(m==='signup'){if(p.length<6){cStat('err','Le mot de passe doit faire au moins 6 caractères.');return}if(p!==$('#cPass2').value){cStat('err','Les deux mots de passe sont différents.');return}}
     $('#cGo').disabled=true;cStat('busy');
@@ -353,7 +358,7 @@ const seg2=()=>`<div class="seg"><button type="button" data-cm="login" aria-pres
 /* ---------- événements ---------- */
 const setCourses=fn=>{const c=clone(S.courses[wk()]);c.checked=c.checked||{};c.extras=c.extras||[];fn(c);save('courses',wk(),c)};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-wk],[data-add],[data-chip],[data-rec],[data-cat],[data-act],[data-xdel]');if(!t||sh.contains(t))return;const d=t.dataset;
-  if(d.tab){tab=d.tab;document.body.dataset.tab=tab;render();scrollTo({top:0})}
+  if(d.tab){tab=d.tab;document.body.dataset.tab=tab;render();if(tab==='reglages')settingsSheet();scrollTo({top:0})}
   else if(d.wk!=null){week=d.wk==='0'?monday(new Date()):addD(week,7*d.wk);render()}
   else if(d.add){const[a,b]=d.add.split('|');pickSheet(a,b)}
   else if(d.chip){const[a,b,c]=d.chip.split('|');chipSheet(a,b,+c)}
@@ -361,7 +366,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   else if(d.cat!=null){cat=d.cat;renderRecs()}
   else if(d.xdel)setCourses(c=>{c.extras=c.extras.filter(x=>x.id!==d.xdel)});
   else if(d.act==='newRec')editRec(null);
-  else if(d.act==='settings')settingsSheet();
   else if(d.act==='uncheck')setCourses(c=>{c.checked={};c.extras.forEach(x=>x.done=false)});
   else if(d.act==='copy'){const c=S.courses[wk()]||{},ck=c.checked||{},by={};shopping().filter(i=>!ck[i.id]).forEach(i=>(by[i.r]=by[i.r]||[]).push(i));
     let txt='Courses — '+$('#coT').textContent.split(' · ')[0]+'\n';RAYONS.filter(r=>by[r]).forEach(r=>{txt+='\n'+r+'\n'+by[r].map(i=>'- '+(i.hasQ?fmtQ(i.q,i.u)+' ':'')+i.n).join('\n')+'\n'});
@@ -386,7 +390,7 @@ async function tok(){let s=sess();if(!s)throw new Error('none');if(Date.now()>s.
 const H=s=>({apikey:SB_KEY,Authorization:'Bearer '+s.at,'Content-Type':'application/json'});
 let cTimer=null,cBusy=false,cMsg='';
 function cStat(kind,txt){const t=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-  cMsg={ok:'Sauvegardé en ligne à '+t,busy:'Synchronisation…',off:'Hors connexion : l’envoi se fera dès que possible.',none:'Pas encore connecté : les données restent sur cet appareil. Touchez « Foyer » pour vous connecter.',err:txt||'Problème de sauvegarde en ligne.'}[kind];
+  cMsg={ok:'Sauvegardé en ligne à '+t,busy:'Synchronisation…',off:'Hors connexion : l’envoi se fera dès que possible.',none:'Pas encore connecté : les données restent sur cet appareil. Allez dans l’onglet « Réglages » pour vous connecter.',err:txt||'Problème de sauvegarde en ligne.'}[kind];
   const e=$('#cst');if(e)e.textContent=cMsg;note(kind==='ok'||kind==='busy'?'':cMsg)}
 const snap=()=>({recipes:S.recipes,menus:S.menus,courses:S.courses,settings:S.settings,majAt:S.majAt});
 function applyCloud(d){for(const k of['recipes','menus','courses','settings'])if(d[k])S[k]=d[k];S.majAt=d.majAt||Date.now();lsSave();render()}
@@ -422,7 +426,7 @@ async function cloudSync(){if(!sess()){cStat('none');return}if(cBusy)return;cBus
     if(dirty)await cloudPush();else cStat('ok')}
   catch(e){cStat(navigator.onLine===false||e instanceof TypeError?'off':'err',e.message==='none'?'':'Problème de sauvegarde en ligne ('+e.message+').')}finally{cBusy=false}}
 (async()=>{const h=location.hash||'';if(!/access_token=|error_description=/.test(h))return;const q=new URLSearchParams(h.slice(1));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  if(q.get('error_description')){toast('Lien expiré : connectez-vous dans « Foyer ».');return}
+  if(q.get('error_description')){toast('Lien expiré : connectez-vous dans l’onglet « Réglages ».');return}
   try{const at=q.get('access_token');const u=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+at}}).then(r=>r.json());
     sessFrom({access_token:at,refresh_token:q.get('refresh_token'),expires_in:+q.get('expires_in')||3600,user:u});toast('Compte confirmé !');cloudSync()}catch(e){}})();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cTimer){clearTimeout(cTimer);cTimer=null;cloudPush(true)}else if(document.visibilityState==='visible')cloudSync()});
