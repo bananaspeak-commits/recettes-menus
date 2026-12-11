@@ -18,10 +18,10 @@
    PICTURE: la semaine elle-même, grands numéros de jours, repas en pastilles colorées.
    COLOUR/TYPE: blanc franc, tomate, basilic, jaune soleil pour les enfants ; Nunito rond.
    LAYOUT: onglets ; sur grand écran la liste de courses reste à côté du planning. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14130f);--ink:light-dark(#1d1b18,#f3efe7);--mut:light-dark(#6d675e,#a9a296);--panel:light-dark(#f7f3ec,#211f1a);--line:light-dark(#ebe5da,#2e2b25);--line2:light-dark(#cfc6b7,#4a453c);--tom:light-dark(#d23f27,#ff6c50);--tomS:light-dark(#fde7e2,#3b1f19);--herb:light-dark(#2b7547,#74c995);--herbS:light-dark(#e2f2e7,#1b3324);--sun:light-dark(#9a6a00,#ffcf4a);--sunS:light-dark(#fff2c9,#3a3014)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14130f);--ink:light-dark(#1d1b18,#f3efe7);--mut:light-dark(#6d675e,#a9a296);--panel:light-dark(#f7f3ec,#211f1a);--line:light-dark(#ebe5da,#2e2b25);--line2:light-dark(#cfc6b7,#4a453c);--tom:light-dark(#d23f27,#ff6c50);--tomS:light-dark(#fde7e2,#3b1f19);--herb:light-dark(#2b7547,#74c995);--herbS:light-dark(#e2f2e7,#1b3324);--sun:light-dark(#9a6a00,#ffcf4a);--sunS:light-dark(#fff2c9,#3a3014);--card:light-dark(#fff,#201d19);--sh:0 6px 20px light-dark(rgba(150,80,40,.10),rgba(0,0,0,.35))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(900px 500px at 0% 0%,light-dark(#ffd6c4,#3a1d14),transparent 70%),radial-gradient(800px 600px at 100% 30%,light-dark(#d4f1dc,#12291b),transparent 70%),radial-gradient(900px 700px at 20% 100%,light-dark(#ffeab3,#2e2510),transparent 70%),light-dark(#fff6ef,#14130f);background-attachment:fixed;min-height:100vh;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;min-height:44px;border:1.5px solid var(--line2);border-radius:10px;background:var(--bg);padding:8px 12px;width:100%}
 textarea{min-height:120px;resize:vertical}
@@ -35,18 +35,20 @@ textarea{min-height:120px;resize:vertical}
 <body data-tab="semaine">
 <style>
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 60px}
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 0 10px}
+.top{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:22px 22px 24px;border-radius:24px;background:linear-gradient(120deg,#ff5f3c,#ff9a3d 55%,#ffc24b);color:#fff;box-shadow:var(--sh)}
+.top .deco{position:absolute;right:-6px;bottom:-14px;font-size:64px;opacity:.28;letter-spacing:6px;pointer-events:none;white-space:nowrap}
+.top small{display:block;font-size:15px;font-weight:700;opacity:.92;margin-top:4px}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.01em}
-h1 i{font-style:normal;color:var(--tom)}
-.foyer{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:44px}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+h1 i{font-style:normal;color:#fff3c4}
+.foyer{position:relative;background:rgba(255,255,255,.22);color:#fff;border:1.5px solid rgba(255,255,255,.6);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:44px}
+.tabs{position:sticky;top:8px;z-index:5;background:var(--card);display:flex;gap:6px;padding:6px;margin-top:14px;border-radius:18px;box-shadow:var(--sh)}
 .tabs button{flex:1;min-height:46px;border:0;border-radius:12px;background:none;font-weight:800;font-size:16px;color:var(--mut);cursor:pointer}
-.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.tabs button[aria-current=true]{background:var(--tom);color:#fff}
 .tabs .n{font-size:13px;margin-left:4px;opacity:.8}
 .note{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--sunS);color:var(--ink);font-size:14px}.note:empty{display:none}
 .layout{display:grid;gap:28px;margin-top:14px}
 body:not([data-tab=recettes]) #vRec{display:none}body[data-tab=recettes] #vWeek{display:none}
-@media(min-width:1000px){.layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}#side{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 88px);overflow:auto;background:var(--panel);border-radius:18px;padding:18px}.tabs .tc{display:none}}
+@media(min-width:1000px){.layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}#side{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 88px);overflow:auto}.tabs .tc{display:none}}
 @media(max-width:999px){body:not([data-tab=courses]) #side{display:none}body[data-tab=courses] #vWeek,body[data-tab=courses] #vRec{display:none}}
 h2{font-size:24px;line-height:1.15;margin:0;font-weight:900}
 .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
@@ -54,23 +56,27 @@ h2{font-size:24px;line-height:1.15;margin:0;font-weight:900}
 .ic{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line2);background:var(--bg);font-size:20px;font-weight:900;cursor:pointer}
 </style>
 <div class="wrap">
-<header class="top"><h1>Recettes <i>&amp;</i> menus</h1><button class="foyer" id="foyer" data-act="settings">Foyer</button></header>
+<header class="top"><div><h1>Recettes <i>&amp;</i> menus</h1><small>Les repas de la semaine, sans prise de tête</small></div><span class="deco" aria-hidden="true">🍝🥗🍲🥞</span><button class="foyer" id="foyer" data-act="settings">Foyer</button></header>
 <nav class="tabs"><button data-tab="semaine">Semaine</button><button data-tab="recettes">Recettes<span class="n" id="nRec"></span></button><button data-tab="courses" class="tc">Courses<span class="n" id="nCo"></span></button></nav>
 <p class="note" id="note"></p>
 <div class="layout">
 <main>
 <style>
-.day{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
-.dnum b{display:block;font-size:14px;color:var(--mut);font-weight:800}.dnum span{display:block;font-size:34px;font-weight:900;line-height:1}
-.today .dnum span{color:var(--tom)}.today .dnum b{color:var(--tom)}
+.day{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:14px;margin-bottom:12px;background:var(--card);border-radius:20px;box-shadow:var(--sh);border:2px solid transparent}
+.day.we{background:linear-gradient(135deg,var(--card) 60%,light-dark(#fff3e4,#2a2118))}
+.today{border-color:var(--tom)}
+.dnum{text-align:center}.dnum b{display:block;font-size:13px;color:var(--mut);font-weight:800;margin-bottom:4px}.dnum span{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:26px;font-weight:900;color:#4a2a10;background:var(--dc,#ffe1d6)}
+.today .dnum span{background:var(--tom);color:#fff}.today .dnum b{color:var(--tom)}
 .slot{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;padding:3px 0}
 .sl{font-size:13px;color:var(--mut);padding-top:11px;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:42px;border-radius:12px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);text-align:left;cursor:pointer;font-weight:700;max-width:100%}
-.chip.free{font-style:italic;font-weight:600}.chip.gone{opacity:.5;text-decoration:line-through}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-radius:14px;padding:4px 10px 4px 4px;background:var(--panel);border:1px solid var(--line);text-align:left;cursor:pointer;font-weight:700;max-width:100%}
+.chip.free{font-style:italic;font-weight:600;padding-left:12px}
+.ico{flex:none;display:inline-grid;place-items:center;border-radius:12px;object-fit:cover;width:36px;height:36px;font-size:22px;line-height:1;font-style:normal}
+.ico.lg{width:64px;height:64px;font-size:38px;border-radius:18px}.ico.xl{width:120px;height:120px;font-size:72px;border-radius:24px}.chip.gone{opacity:.5;text-decoration:line-through}
 .p{display:inline-block;font-size:12px;font-weight:800;margin-left:6px;padding:1px 8px;border-radius:99px;white-space:nowrap}
 .p.tous{background:var(--herbS);color:var(--herb)}.p.moi{background:var(--tomS);color:var(--tom)}.p.enfants{background:var(--sunS);color:var(--sun)}
-.add{width:42px;height:42px;border-radius:12px;border:1.5px dashed var(--line2);background:none;color:var(--mut);font-size:22px;cursor:pointer}
+.add{width:44px;height:44px;border-radius:14px;border:1.5px dashed var(--line2);background:none;color:var(--mut);font-size:22px;cursor:pointer}
 </style>
 <section id="vWeek">
 <div class="bar"><h2 id="wkT">Semaine</h2><button class="ic" data-wk="-1" aria-label="Semaine précédente">‹</button><button class="btn" data-wk="0">Aujourd'hui</button><button class="ic" data-wk="1" aria-label="Semaine suivante">›</button></div>
@@ -80,14 +86,16 @@ h2{font-size:24px;line-height:1.15;margin:0;font-weight:900}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
 .filters input{flex:1 1 220px}
 .cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
-.cats button{flex:none;min-height:40px;border-radius:99px;border:1px solid var(--line2);background:none;padding:6px 14px;font-weight:700;cursor:pointer}
+.cats button{flex:none;min-height:40px;border-radius:99px;border:1px solid var(--line2);background:var(--card);padding:6px 14px;font-weight:700;cursor:pointer}
 .cats button[aria-pressed=true]{background:var(--herb);border-color:var(--herb);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
-.card{display:block;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;width:100%}
+.card{display:block;text-align:left;border:0;background:var(--card);box-shadow:var(--sh);border-radius:20px;padding:0;overflow:hidden;cursor:pointer;width:100%}
 .card .h{display:flex;align-items:center;gap:12px;padding:14px}
 .card .l{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff}
 .card b{display:block;font-size:17px;line-height:1.2}.card small{color:var(--mut)}
-.empty{padding:28px 18px;text-align:center;border:1.5px dashed var(--line2);border-radius:16px;color:var(--mut)}
+.empty{padding:28px 18px;text-align:center;border:1.5px dashed var(--line2);border-radius:16px;color:var(--mut);background:var(--card)}
+#side{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--sh);align-self:start}
+.bar h2{font-size:26px}
 </style>
 <section id="vRec">
 <div class="bar"><h2>Mes recettes</h2><button class="btn pri" data-act="newRec">+ Nouvelle recette</button></div>
@@ -151,7 +159,10 @@ const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.se
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const JOURS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],JL=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-const SLOTS=[['midi','Midi'],['gouter','Goûter'],['soir','Soir']];
+const SLOTS=[['midi','Midi'],['soir','Soir']];
+const DCOL=['#ffd9cc','#ffe9b8','#d9f2df','#d6e8ff','#f4dcff','#ffd6e5','#ccf2ee'];
+const CBG={Plat:'#ffe1d6',Entrée:'#dff3e4',Soupe:'#fff0cc',Dessert:'#fde0ef',Goûter:'#fff3c4','Petit-déj':'#dde9fb'};
+const ICO=[[/pizza/,'🍕'],[/curry/,'🍛'],[/soupe|velout|potage/,'🍲'],[/sushi|maki/,'🍣'],[/nouille|ramen|wok/,'🍜'],[/burger/,'🍔'],[/croque|sandwich|panini/,'🥪'],[/taco|wrap|fajita|burrito/,'🌮'],[/frite/,'🍟'],[/crepe|galette|pancake/,'🥞'],[/gaufre/,'🧇'],[/gateau|cake|moelleux|muffin|brownie|fondant/,'🍰'],[/cookie|biscuit/,'🍪'],[/tarte|quiche/,'🥧'],[/omelette|oeuf/,'🍳'],[/steak|boeuf|entrecote|roti de/,'🥩'],[/poulet|dinde|volaille/,'🍗'],[/hachis|puree|parmentier|pomme de terre/,'🥔'],[/crevette/,'🍤'],[/poisson|saumon|cabillaud|colin|merlu|lieu/,'🐟'],[/salade/,'🥗'],[/pate|spaghetti|lasagne|tagliatelle|coquillette|macaroni|penne|raviol|bolognaise|carbonara/,'🍝'],[/riz|risotto|paella|couscous/,'🥘'],[/gratin|raclette|fondue|fromage/,'🧀'],[/saucisse|hot.?dog/,'🌭'],[/legume|courgette|brocoli|ratatouille/,'🥦'],[/fruit|compote/,'🍓'],[/chocolat/,'🍫']];
 const POUR={tous:'Tous',moi:'Moi',enfants:'Enfants'};
 const CATS=['Plat','Entrée','Soupe','Dessert','Goûter','Petit-déj'];
 const CCOL={Plat:'#d23f27',Entrée:'#2b7547',Soupe:'#c77d12',Dessert:'#b0397a',Goûter:'#d19a00','Petit-déj':'#3c6fb0'};
@@ -164,6 +175,8 @@ const KW=[['Épicerie',/lait de coco|farine|sucre|\bsel\b|poivre|huile|vinaigre|
 ['Surgelés',/surgel|glace|frites/],['Boissons',/\bjus\b|\beau\b|sirop|\bvin\b|bi[èe]re|soda|cidre/]];
 const guess=n=>{const s=String(n).toLowerCase();for(const[r,re]of KW)if(re.test(s))return r;return'Autres'};
 // boulangerie pâtes fraîches avant épicerie
+const emo=r=>{if(r.ico)return r.ico;const k=key(r.name||'');for(const[re,e]of ICO)if(re.test(k))return e;return'🍽️'};
+const icoH=(r,c='')=>r&&typeof r.img==='string'&&r.img.startsWith('data:image/')?`<img class="ico ${c}" src="${r.img}" alt="">`:`<span class="ico ${c}" style="background:${CBG[r&&r.cat]||'#ffe1d6'}" aria-hidden="true">${r?esc(emo(r)):'🍽️'}</span>`;
 const guessR=n=>/p[âa]te (feuillet|bris|sabl|[àa] pizza)/i.test(n)?'Boulangerie':guess(n);
 
 const S={recipes:{},menus:{},courses:{},settings:{adultes:1,enfants:2,part:.75},majAt:0};
@@ -217,15 +230,15 @@ function shopping(){const items={};
 
 /* ---------- rendu ---------- */
 function chip(e,dk,sl,j){const r=e.rid?S.recipes[e.rid]:null;const nm=e.rid?(r?r.name:'Recette supprimée'):e.txt;
-  return`<button class="chip${e.txt?' free':''}${e.rid&&!r?' gone':''}" data-chip="${dk}|${sl}|${j}">${esc(nm)}<span class="p ${esc(e.pour)}">${POUR[e.pour]||''}</span></button>`}
+  return`<button class="chip${e.txt?' free':''}${e.rid&&!r?' gone':''}" data-chip="${dk}|${sl}|${j}">${e.rid?icoH(r):''}<span>${esc(nm)}</span><span class="p ${esc(e.pour)}">${POUR[e.pour]||''}</span></button>`}
 function renderWeek(){const d6=addD(week,6),today=ymd(new Date());
   $('#wkT').textContent=`Du ${week.getDate()} ${week.getMonth()===d6.getMonth()?'':MOIS[week.getMonth()]+' '}au ${d6.getDate()} ${MOIS[d6.getMonth()]}`;
   $('#days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(week,i),dk=ymd(d),m=S.menus[dk]||{};
-    return`<article class="day${dk===today?' today':''}"><div class="dnum"><b>${JOURS[i]}</b><span>${d.getDate()}</span></div><div>${SLOTS.map(([k,l])=>`<div class="slot"><span class="sl">${l}</span><div class="chips">${(m[k]||[]).map((e,j)=>chip(e,dk,k,j)).join('')}<button class="add" data-add="${dk}|${k}" aria-label="Ajouter un repas ${JL[i]} ${l}">+</button></div></div>`).join('')}</div></article>`}).join('')}
+    return`<article class="day${dk===today?' today':''}${i>4?' we':''}" style="--dc:${DCOL[i]}"><div class="dnum"><b>${JOURS[i]}</b><span>${d.getDate()}</span></div><div>${SLOTS.map(([k,l])=>`<div class="slot"><span class="sl">${l}</span><div class="chips">${(m[k]||[]).map((e,j)=>chip(e,dk,k,j)).join('')}<button class="add" data-add="${dk}|${k}" aria-label="Ajouter un repas ${JL[i]} ${l}">+</button></div></div>`).join('')}</div></article>`}).join('')}
 function renderRecs(){const q=key($('#q').value||''),all=Object.entries(S.recipes);
   $('#cats').innerHTML=['',...CATS].map(c=>`<button data-cat="${c}" aria-pressed="${c===cat}">${c||'Toutes'}</button>`).join('');
   const list=all.filter(([,r])=>(!cat||r.cat===cat)&&(!q||key(r.name).includes(q)||(r.ingredients||[]).some(g=>key(g.n).includes(q)))).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
-  $('#recs').innerHTML=list.length?list.map(([id,r])=>`<button class="card" data-rec="${esc(id)}"><div class="h"><span class="l" style="background:${CCOL[r.cat]||'#6d675e'}">${esc((r.name||'?').trim().charAt(0).toUpperCase())}</span><span><b>${esc(r.name)}</b><small>${esc(r.cat||'')} · ${r.portions||4} pers.${r.time?' · '+r.time+' min':''} · ${(r.ingredients||[]).length} ingr.</small></span></div></button>`).join('')
+  $('#recs').innerHTML=list.length?list.map(([id,r])=>`<button class="card" data-rec="${esc(id)}"><div class="h">${icoH(r,'lg')}<span><b>${esc(r.name)}</b><small>${esc(r.cat||'')} · ${r.portions||4} pers.${r.time?' · '+r.time+' min':''} · ${(r.ingredients||[]).length} ingr.</small></span></div></button>`).join('')
    :`<div class="empty" style="grid-column:1/-1">${all.length?'Aucune recette ne correspond.':'Pas encore de recette. Ajoutez la première avec « Nouvelle recette ».'}</div>`;
   $('#nRec').textContent=all.length?'('+all.length+')':''}
 function renderCourses(){const c=S.courses[wk()]||{},ck=c.checked||{},ex=c.extras||[],items=shopping(),d6=addD(week,6);
@@ -272,7 +285,7 @@ function chipSheet(dk,sl,j){const e=(S.menus[dk]?.[sl]||[])[j];if(!e)return;cons
   if(r)$('#cview').onclick=()=>viewRec(e.rid)}
 
 function viewRec(id){const r=S.recipes[id];if(!r)return;let p=r.portions||4;
-  openS(`<h3>${esc(r.name)}</h3><p class="mut">${esc(r.cat||'')}${r.time?' · '+r.time+' min':''}</p>
+  openS(`<div style="margin-bottom:10px">${icoH(r,'xl')}</div><h3>${esc(r.name)}</h3><p class="mut">${esc(r.cat||'')}${r.time?' · '+r.time+' min':''}</p>
   <div class="step"><button class="ic" data-st="-1" aria-label="Moins de portions">−</button><b id="vp">${p}</b><span>portions</span><button class="ic" data-st="1" aria-label="Plus de portions">+</button></div>
   <ul class="ing" id="vi"></ul>${r.steps?`<h4>Préparation</h4><ol class="steps">${r.steps.split(/\n+/).filter(s=>s.trim()).map(s=>`<li>${esc(s.replace(/^\d+[.)]\s*/,''))}</li>`).join('')}</ol>`:''}${r.notes?`<p class="mut">${esc(r.notes)}</p>`:''}
   <div class="fld"><span>Ajouter au menu</span><div class="row"><input type="date" id="vd" value="${ymd(new Date())}" aria-label="Jour"><select id="vs" aria-label="Repas">${SLOTS.map(([k,l])=>`<option value="${k}"${k==='soir'?' selected':''}>${l}</option>`).join('')}</select></div><div style="margin-top:8px">${seg('vpour','tous')}</div></div>
@@ -282,6 +295,7 @@ function viewRec(id){const r=S.recipes[id];if(!r)return;let p=r.portions||4;
   $('#vadd').onclick=()=>{const d=$('#vd').value;if(!d)return;addEntry(d,$('#vs').value,{rid:id,pour:segVal('vpour')});closeS();toast('Ajouté le '+dayLabel(d))};
   $('#vedit').onclick=()=>editRec(id)}
 
+function shrink(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const z=240,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u})}
 function editRec(id){const r=id?S.recipes[id]:{name:'',cat:'Plat',portions:4,time:'',ingredients:[],steps:'',notes:''};
   openS(`<h3>${id?'Modifier la recette':'Nouvelle recette'}</h3><form id="rf">
   <label class="fld"><span>Nom</span><input id="rn" required value="${esc(r.name)}" placeholder="Gratin de pâtes au jambon" autofocus></label>
@@ -290,11 +304,15 @@ function editRec(id){const r=id?S.recipes[id]:{name:'',cat:'Plat',portions:4,tim
   <label class="fld"><span>Temps (min)</span><input id="rt" type="number" min="0" inputmode="numeric" value="${esc(r.time)}"></label></div>
   <label class="fld"><span>Ingrédients — un par ligne</span><textarea id="ri" rows="7" placeholder="250 g de pâtes&#10;2 tranches de jambon&#10;20 cl de crème&#10;1 c. à s. d'huile&#10;sel, poivre">${esc((r.ingredients||[]).map(ingLine).join('\n'))}</textarea><small class="mut">Écrivez la quantité au début : « 200 g farine », « 3 œufs », « 1/2 citron ». Les quantités sont recalculées pour votre foyer.</small></label>
   <label class="fld"><span>Préparation — une étape par ligne</span><textarea id="rs" rows="6">${esc(r.steps)}</textarea></label>
+  <div class="fld"><span>Photo du plat (facultatif)</span><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="phv">${icoH(r,'lg')}</span><label class="btn" style="display:inline-flex;align-items:center">Choisir une photo<input type="file" accept="image/*" id="rimg" hidden></label><button type="button" class="btn" id="rimgx">Retirer</button></div><small class="mut">Sans photo, une petite image est choisie selon le nom du plat.</small></div>
   <label class="fld"><span>Note (facultatif)</span><input id="rno" value="${esc(r.notes)}" placeholder="Les enfants adorent, sans oignon"></label>
   <div class="acts"><button class="btn pri">Enregistrer</button>${id?'<button type="button" class="btn dan" id="rdel">Supprimer</button>':''}</div></form>`);
+  let img=r.img||'';const prev=()=>{$('#phv').innerHTML=icoH({name:$('#rn').value||r.name,cat:$('#rc').value,img,ico:r.ico},'lg')};
+  $('#rimgx').onclick=()=>{img='';prev()};
+  $('#rimg').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{img=await shrink(f);prev()}catch(err){toast('Photo illisible, essayez-en une autre')}});
   $('#rf').addEventListener('submit',e=>{e.preventDefault();const name=$('#rn').value.trim();if(!name)return;
     const nid=id||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    save('recipes',nid,{name,cat:$('#rc').value,portions:Math.max(1,parseInt($('#rp').value)||4),time:parseInt($('#rt').value)||'',ingredients:$('#ri').value.split('\n').map(parseIng).filter(Boolean),steps:$('#rs').value.trim(),notes:$('#rno').value.trim(),updated:Date.now()});
+    save('recipes',nid,{name,cat:$('#rc').value,portions:Math.max(1,parseInt($('#rp').value)||4),time:parseInt($('#rt').value)||'',ingredients:$('#ri').value.split('\n').map(parseIng).filter(Boolean),steps:$('#rs').value.trim(),notes:$('#rno').value.trim(),img,ico:r.ico||'',updated:Date.now()});
     viewRec(nid);toast('Recette enregistrée')});
   if(id)$('#rdel').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){save('recipes',id,null);closeS();toast('Recette supprimée')}else{b.dataset.sure=1;b.textContent='Confirmer la suppression'}}}
 
@@ -382,7 +400,7 @@ function importPayload(p,n){if(!p||typeof p!=='object')return;const map={};
   for(const r of p.recettes||[]){const name=r&&String(r.name||r.nom||'').trim();if(!name)continue;
     const id=(r.id&&S.recipes[r.id]?r.id:byName(name))||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
     const ings=(r.ingredients||[]).map(g=>typeof g==='string'?parseIng(g):g&&g.n?{q:g.q??null,u:g.u||'',n:String(g.n),r:g.r||guessR(g.n)}:null).filter(Boolean);
-    S.recipes[id]={name,cat:CATS.includes(r.cat)?r.cat:'Plat',portions:Math.max(1,parseInt(r.portions)||4),time:parseInt(r.time||r.temps)||'',ingredients:ings,steps:Array.isArray(r.steps)?r.steps.join('\n'):String(r.steps||r.etapes||''),notes:String(r.notes||''),updated:Date.now()};
+    const old=S.recipes[id]||{};S.recipes[id]={img:typeof r.img==='string'&&r.img.startsWith('data:image/')?r.img:old.img||'',ico:r.ico||old.ico||'',name,cat:CATS.includes(r.cat)?r.cat:'Plat',portions:Math.max(1,parseInt(r.portions)||4),time:parseInt(r.time||r.temps)||'',ingredients:ings,steps:Array.isArray(r.steps)?r.steps.join('\n'):String(r.steps||r.etapes||''),notes:String(r.notes||''),updated:Date.now()};
     if(r.id)map[r.id]=id;map[key(name)]=id;n.r++}
   for(const d of p.vider_jours||[])if(isDate(d))delete S.menus[d];
   for(const m of p.menus||[]){if(!m||!isDate(m.date))continue;const sl=SLOTS.some(s=>s[0]===m.repas)?m.repas:'soir',pour=POUR[m.pour]?m.pour:'tous';
