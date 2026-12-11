@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recettes et menus</title>
+<meta name="theme-color" content="#d23f27">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Menus">
+<meta name="claude:search" content="Application de cuisine familiale : un carnet de recettes à remplir soi-même, un planning des repas semaine par semaine (midi, goûter, soir) et une liste de courses à cocher calculée à partir des menus choisis. Ressemble à un semainier de cuisine avec des fiches recettes et une liste de supermarché rangée par rayons.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux, pratique, familial — une cuisine où l'on organise la semaine.
+   IDEA: le semainier aimanté du frigo + le carnet de recettes + la liste de courses du marché.
+   PICTURE: la semaine elle-même, grands numéros de jours, repas en pastilles colorées.
+   COLOUR/TYPE: blanc franc, tomate, basilic, jaune soleil pour les enfants ; Nunito rond.
+   LAYOUT: onglets ; sur grand écran la liste de courses reste à côté du planning. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14130f);--ink:light-dark(#1d1b18,#f3efe7);--mut:light-dark(#6d675e,#a9a296);--panel:light-dark(#f7f3ec,#211f1a);--line:light-dark(#ebe5da,#2e2b25);--line2:light-dark(#cfc6b7,#4a453c);--tom:light-dark(#d23f27,#ff6c50);--tomS:light-dark(#fde7e2,#3b1f19);--herb:light-dark(#2b7547,#74c995);--herbS:light-dark(#e2f2e7,#1b3324);--sun:light-dark(#9a6a00,#ffcf4a);--sunS:light-dark(#fff2c9,#3a3014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;min-height:44px;border:1.5px solid var(--line2);border-radius:10px;background:var(--bg);padding:8px 12px;width:100%}
+textarea{min-height:120px;resize:vertical}
+:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.btn{min-height:44px;border-radius:12px;border:1.5px solid var(--line2);background:var(--bg);padding:8px 16px;font-weight:800;cursor:pointer}
+.btn.pri{background:var(--tom);border-color:var(--tom);color:#fff}.btn.dan{color:var(--tom);border-color:var(--tom)}
+.mut{color:var(--mut)}small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tab="semaine">
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 0 10px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.01em}
+h1 i{font-style:normal;color:var(--tom)}
+.foyer{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:44px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:46px;border:0;border-radius:12px;background:none;font-weight:800;font-size:16px;color:var(--mut);cursor:pointer}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.tabs .n{font-size:13px;margin-left:4px;opacity:.8}
+.note{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--sunS);color:var(--ink);font-size:14px}.note:empty{display:none}
+.layout{display:grid;gap:28px;margin-top:14px}
+body:not([data-tab=recettes]) #vRec{display:none}body[data-tab=recettes] #vWeek{display:none}
+@media(min-width:1000px){.layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}#side{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 88px);overflow:auto;background:var(--panel);border-radius:18px;padding:18px}.tabs .tc{display:none}}
+@media(max-width:999px){body:not([data-tab=courses]) #side{display:none}body[data-tab=courses] #vWeek,body[data-tab=courses] #vRec{display:none}}
+h2{font-size:24px;line-height:1.15;margin:0;font-weight:900}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.bar h2{flex:1 1 200px}
+.ic{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line2);background:var(--bg);font-size:20px;font-weight:900;cursor:pointer}
+</style>
+<div class="wrap">
+<header class="top"><h1>Recettes <i>&amp;</i> menus</h1><button class="foyer" id="foyer" data-act="settings">Foyer</button></header>
+<nav class="tabs"><button data-tab="semaine">Semaine</button><button data-tab="recettes">Recettes<span class="n" id="nRec"></span></button><button data-tab="courses" class="tc">Courses<span class="n" id="nCo"></span></button></nav>
+<p class="note" id="note"></p>
+<div class="layout">
+<main>
+<style>
+.day{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.dnum b{display:block;font-size:14px;color:var(--mut);font-weight:800}.dnum span{display:block;font-size:34px;font-weight:900;line-height:1}
+.today .dnum span{color:var(--tom)}.today .dnum b{color:var(--tom)}
+.slot{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;padding:3px 0}
+.sl{font-size:13px;color:var(--mut);padding-top:11px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:42px;border-radius:12px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);text-align:left;cursor:pointer;font-weight:700;max-width:100%}
+.chip.free{font-style:italic;font-weight:600}.chip.gone{opacity:.5;text-decoration:line-through}
+.p{display:inline-block;font-size:12px;font-weight:800;margin-left:6px;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.p.tous{background:var(--herbS);color:var(--herb)}.p.moi{background:var(--tomS);color:var(--tom)}.p.enfants{background:var(--sunS);color:var(--sun)}
+.add{width:42px;height:42px;border-radius:12px;border:1.5px dashed var(--line2);background:none;color:var(--mut);font-size:22px;cursor:pointer}
+</style>
+<section id="vWeek">
+<div class="bar"><h2 id="wkT">Semaine</h2><button class="ic" data-wk="-1" aria-label="Semaine précédente">‹</button><button class="btn" data-wk="0">Aujourd'hui</button><button class="ic" data-wk="1" aria-label="Semaine suivante">›</button></div>
+<div id="days"></div>
+</section>
+<style>
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.filters input{flex:1 1 220px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.cats button{flex:none;min-height:40px;border-radius:99px;border:1px solid var(--line2);background:none;padding:6px 14px;font-weight:700;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--herb);border-color:var(--herb);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.card{display:block;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;width:100%}
+.card .h{display:flex;align-items:center;gap:12px;padding:14px}
+.card .l{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff}
+.card b{display:block;font-size:17px;line-height:1.2}.card small{color:var(--mut)}
+.empty{padding:28px 18px;text-align:center;border:1.5px dashed var(--line2);border-radius:16px;color:var(--mut)}
+</style>
+<section id="vRec">
+<div class="bar"><h2>Mes recettes</h2><button class="btn pri" data-act="newRec">+ Nouvelle recette</button></div>
+<div class="filters"><input id="q" type="search" placeholder="Chercher une recette ou un ingrédient" aria-label="Chercher"></div>
+<div class="cats" id="cats"></div>
+<div class="grid" id="recs"></div>
+</section>
+</main>
+<style>
+.ctop{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--herb);transition:width .3s}
+.ray{margin-top:16px}.ray h3{font-size:14px;margin:0 0 4px;color:var(--herb);font-weight:900}
+.it{display:flex;align-items:center;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;min-height:48px}
+.it input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--herb);margin:0}
+.it .q{flex:none;min-width:64px;font-weight:900;white-space:nowrap}
+.it .nm{flex:1}.it .nm small{display:block;color:var(--mut);line-height:1.3}
+.it.ok{opacity:.45}.it.ok .nm,.it.ok .q{text-decoration:line-through}
+.xadd{display:flex;gap:8px;margin-top:16px}
+.xdel{border:0;background:none;color:var(--mut);font-size:20px;width:40px;height:40px;cursor:pointer;flex:none}
+</style>
+<aside id="side">
+<h2>Liste de courses</h2>
+<p class="mut" id="coT" style="margin:2px 0 0"></p>
+<div class="prog"><i id="coP" style="width:0"></i></div>
+<div class="ctop"><button class="btn" data-act="copy">Copier la liste</button><button class="btn" data-act="uncheck">Tout décocher</button></div>
+<div id="co"></div>
+<form class="xadd" id="xform"><input id="xin" placeholder="Ajouter un article (lessive, pain…)" aria-label="Article à ajouter"><button class="btn pri">Ajouter</button></form>
+</aside>
+</div>
+</div>
+<style>
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none}
+#ov.on{display:block}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(660px,100%);max-height:90vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px max(4vw,18px) 28px;animation:up .22s ease-out}
+@keyframes up{from{transform:translate(-50%,40px);opacity:0}}
+.sheet h3{font-size:24px;line-height:1.15;margin:0 40px 12px 0;font-weight:900}
+.x{position:absolute;right:12px;top:12px}
+.fld{display:block;margin:12px 0}.fld>span{display:block;font-weight:800;font-size:14px;margin-bottom:4px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line2);background:none;font-weight:800;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plist{display:grid;gap:6px;margin:10px 0;max-height:38vh;overflow:auto}
+.plist button{text-align:left;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:8px 12px;font-weight:700;cursor:pointer}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ing{padding:0;margin:0;list-style:none}.ing li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}.ing b{min-width:70px;white-space:nowrap}
+.steps{padding-left:22px}.steps li{margin:6px 0}
+.step{display:flex;align-items:center;gap:10px}.step b{font-size:20px;min-width:2ch;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-weight:700;display:none;max-width:90vw}
+</style>
+<div id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const JOURS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],JL=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const SLOTS=[['midi','Midi'],['gouter','Goûter'],['soir','Soir']];
+const POUR={tous:'Tous',moi:'Moi',enfants:'Enfants'};
+const CATS=['Plat','Entrée','Soupe','Dessert','Goûter','Petit-déj'];
+const CCOL={Plat:'#d23f27',Entrée:'#2b7547',Soupe:'#c77d12',Dessert:'#b0397a',Goûter:'#d19a00','Petit-déj':'#3c6fb0'};
+const RAYONS=['Fruits & légumes','Viandes & poissons','Crèmerie & œufs','Boulangerie','Épicerie','Surgelés','Boissons','Autres'];
+const KW=[['Épicerie',/lait de coco|farine|sucre|\bsel\b|poivre|huile|vinaigre|p[âa]tes?\b|\briz\b|semoule|quinoa|lentille|pois chiche|conserve|thon|sauce|moutarde|ketchup|mayonnaise|[ée]pice|curry|cumin|paprika|levure|chocolat|cacao|vanille|miel|confiture|biscuit|c[ée]r[ée]ale|bouillon|ma[iï]zena|amande|noisette|noix|coulis|concentr|olive|cornichon|chapelure|compote|nouilles|bl[ée]/],
+['Fruits & légumes',/pomme|poire|banane|citron|orange|fraise|tomate|carotte|courgette|oignon|\bail\b|[ée]chalote|salade|laitue|poivron|aubergine|brocoli|chou|[ée]pinard|haricot|patate|champignon|concombre|avocat|persil|basilic|ciboulette|coriandre|menthe|thym|laurier|poireau|c[ée]leri|potiron|courge|kiwi|raisin|melon|p[êe]che|abricot|petits pois|herbes|mangue|ananas|clementine|cl[ée]mentine|navet|radis|betterave|ma[iï]s/],
+['Viandes & poissons',/poulet|b(?:oe|œ)uf|veau|porc|jambon|lardon|saucisse|steak|viande|dinde|canard|agneau|poisson|saumon|cabillaud|crevette|merlu|\blieu\b|chorizo|hach[ée]|escalope|r[ôo]ti|filet mignon|moules/],
+['Crèmerie & œufs',/lait|beurre|cr[èe]me|fromage|yaourt|yogourt|(?:oe|œ)uf|gruy[èe]re|emmental|parmesan|mozzarella|comt[ée]|ch[èe]vre|feta|ricotta|mascarpone|skyr|faisselle|petit suisse|r[âa]p[ée]/],
+['Boulangerie',/pain|baguette|brioche|tortilla|wrap|pita|p[âa]te feuillet|p[âa]te bris|p[âa]te [àa] pizza/],
+['Surgelés',/surgel|glace|frites/],['Boissons',/\bjus\b|\beau\b|sirop|\bvin\b|bi[èe]re|soda|cidre/]];
+const guess=n=>{const s=String(n).toLowerCase();for(const[r,re]of KW)if(re.test(s))return r;return'Autres'};
+// boulangerie pâtes fraîches avant épicerie
+const guessR=n=>/p[âa]te (feuillet|bris|sabl|[àa] pizza)/i.test(n)?'Boulangerie':guess(n);
+
+const S={recipes:{},menus:{},courses:{},settings:{adultes:1,enfants:2,part:.75},majAt:0};
+let week=monday(new Date()),cat='',tab='semaine';
+const LS='recettes-menus-v1';
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const lsLoad=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)for(const k in S)if(d[k]!=null)S[k]=d[k]}catch(e){}};
+const note=t=>{$('#note').textContent=t};
+let tT;const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',3200)};
+function save(col,id,data){
+  if(col==='settings')S.settings=data;else if(data===null)delete S[col][id];else S[col][id]=data;
+  S.majAt=Date.now();lsSave();render();cloudLater()}
+
+/* ---------- ingrédients ---------- */
+const UNIT_RE=/^(cuill[eè]res?\s+[àa]\s+soupe|cuill[eè]res?\s+[àa]\s+caf[ée]|c\.?\s*[àa]\s*s(?:oupe)?\.?|c\.?\s*[àa]\s*c(?:af[ée])?\.?|grammes?|gr|kg|mg|g|litres?|dl|cl|ml|l|cas|cs|cac|cc|pinc[ée]es?|sachets?|tranches?|bo[iî]tes?|gousses?|pots?|bottes?|verres?|tasses?|briques?|paquets?|filets?|feuilles?|brins?)(?=\s|$)\s*/i;
+function unitN(s){s=s.toLowerCase().replace(/\s+/g,' ').trim();
+  if(/^(g|gr|grammes?)$/.test(s))return'g';if(/^litres?$/.test(s))return'l';
+  if(/^(cas|cs)$|soupe|[àa] ?s\.?$/.test(s))return'c. à s.';if(/^(cac|cc)$|caf|[àa] ?c\.?$/.test(s))return'c. à c.';
+  if(/^pinc/.test(s))return'pincée';if(/^bo[iî]te/.test(s))return'boîte';
+  return s.length>3?s.replace(/s$/,''):s}
+function parseIng(line){let s=line.trim().replace(/^[-•*·]\s*/,'');if(!s)return null;
+  s=s.replace(/^(\d*)\s*½/,(m,a)=>(+a||0)+.5+' ').replace(/^(\d*)\s*¼/,(m,a)=>(+a||0)+.25+' ').replace(/^(\d*)\s*¾/,(m,a)=>(+a||0)+.75+' ');
+  const m=s.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*(.*)$/);
+  if(!m)return{q:null,u:'',n:s,r:guessR(s)};
+  let q;if(m[1].includes('/')){const[a,b]=m[1].split('/').map(x=>parseFloat(x.replace(',','.')));q=b?a/b:a}else q=parseFloat(m[1].replace(',','.'));
+  let rest=m[2],u='';const um=rest.match(UNIT_RE);if(um){u=unitN(um[1]);rest=rest.slice(um[0].length)}
+  rest=rest.replace(/^(de |d'|d’|des |du )/i,'').trim()||s;
+  return{q,u,n:rest,r:guessR(rest)}}
+const B={kg:['g',1000],mg:['g',.001],l:['ml',1000],dl:['ml',100],cl:['ml',10]};
+const base=(q,u)=>B[u]?[q*B[u][1],B[u][0]]:[q,u];
+const num=x=>String(x>=10?Math.round(x):Math.round(x*10)/10).replace('.',',');
+function frac(x){const w=Math.floor(x+1e-9),f=x-w,s=f>.7?'¾':f>.45?'½':f>.2?'¼':'';return w&&s?w+' '+s:s||String(w)}
+function fmtQ(q,u){if(q==null)return'';[q,u]=base(q,u);
+  if(u==='g')return q>=1000?num(q/1000)+' kg':(q>=100?Math.round(q/10)*10:Math.round(q*10)/10).toString().replace('.',',')+' g';
+  if(u==='ml')return q>=1000?num(q/1000)+' l':q>=100?num(q/10)+' cl':Math.round(q)+' ml';
+  if(!u)return frac(Math.ceil(q*2-1e-6)/2);
+  return frac(Math.round(q*4)/4)+' '+u}
+const ingLine=g=>(g.q!=null?String(Math.round(g.q*100)/100).replace('.',',')+' ':'')+(g.u?g.u+' ':'')+g.n;
+const key=n=>{let s=String(n).toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();return s.length>3?s.replace(/s$/,''):s};
+
+/* ---------- calculs ---------- */
+const need=p=>{const s=S.settings;return p==='moi'?s.adultes:p==='enfants'?s.enfants*s.part:s.adultes+s.enfants*s.part};
+const wk=()=>ymd(week);
+function shopping(){const items={};
+  for(let i=0;i<7;i++){const m=S.menus[ymd(addD(week,i))];if(!m)continue;
+    for(const[k]of SLOTS)for(const e of m[k]||[]){const r=e.rid&&S.recipes[e.rid];if(!r)continue;const f=need(e.pour)/(r.portions||4);
+      for(const g of r.ingredients||[]){const[q,u]=g.q==null?[null,g.u]:base(g.q,g.u);const id=key(g.n)+'|'+u;
+        const it=items[id]||(items[id]={id,n:g.n,u,q:0,hasQ:false,r:g.r||guessR(g.n),from:[]});
+        if(q!=null){it.q+=q*f;it.hasQ=true}if(!it.from.includes(r.name))it.from.push(r.name)}}}
+  return Object.values(items)}
+
+/* ---------- rendu ---------- */
+function chip(e,dk,sl,j){const r=e.rid?S.recipes[e.rid]:null;const nm=e.rid?(r?r.name:'Recette supprimée'):e.txt;
+  return`<button class="chip${e.txt?' free':''}${e.rid&&!r?' gone':''}" data-chip="${dk}|${sl}|${j}">${esc(nm)}<span class="p ${esc(e.pour)}">${POUR[e.pour]||''}</span></button>`}
+function renderWeek(){const d6=addD(week,6),today=ymd(new Date());
+  $('#wkT').textContent=`Du ${week.getDate()} ${week.getMonth()===d6.getMonth()?'':MOIS[week.getMonth()]+' '}au ${d6.getDate()} ${MOIS[d6.getMonth()]}`;
+  $('#days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(week,i),dk=ymd(d),m=S.menus[dk]||{};
+    return`<article class="day${dk===today?' today':''}"><div class="dnum"><b>${JOURS[i]}</b><span>${d.getDate()}</span></div><div>${SLOTS.map(([k,l])=>`<div class="slot"><span class="sl">${l}</span><div class="chips">${(m[k]||[]).map((e,j)=>chip(e,dk,k,j)).join('')}<button class="add" data-add="${dk}|${k}" aria-label="Ajouter un repas ${JL[i]} ${l}">+</button></div></div>`).join('')}</div></article>`}).join('')}
+function renderRecs(){const q=key($('#q').value||''),all=Object.entries(S.recipes);
+  $('#cats').innerHTML=['',...CATS].map(c=>`<button data-cat="${c}" aria-pressed="${c===cat}">${c||'Toutes'}</button>`).join('');
+  const list=all.filter(([,r])=>(!cat||r.cat===cat)&&(!q||key(r.name).includes(q)||(r.ingredients||[]).some(g=>key(g.n).includes(q)))).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
+  $('#recs').innerHTML=list.length?list.map(([id,r])=>`<button class="card" data-rec="${esc(id)}"><div class="h"><span class="l" style="background:${CCOL[r.cat]||'#6d675e'}">${esc((r.name||'?').trim().charAt(0).toUpperCase())}</span><span><b>${esc(r.name)}</b><small>${esc(r.cat||'')} · ${r.portions||4} pers.${r.time?' · '+r.time+' min':''} · ${(r.ingredients||[]).length} ingr.</small></span></div></button>`).join('')
+   :`<div class="empty" style="grid-column:1/-1">${all.length?'Aucune recette ne correspond.':'Pas encore de recette. Ajoutez la première avec « Nouvelle recette ».'}</div>`;
+  $('#nRec').textContent=all.length?'('+all.length+')':''}
+function renderCourses(){const c=S.courses[wk()]||{},ck=c.checked||{},ex=c.extras||[],items=shopping(),d6=addD(week,6);
+  const total=items.length+ex.length,done=items.filter(i=>ck[i.id]).length+ex.filter(e=>e.done).length;
+  $('#coT').textContent=`Semaine du ${week.getDate()} ${MOIS[week.getMonth()]} au ${d6.getDate()} ${MOIS[d6.getMonth()]} · ${total} article${total>1?'s':''}, ${done} coché${done>1?'s':''}`;
+  $('#coP').style.width=total?Math.round(done/total*100)+'%':'0';
+  $('#nCo').textContent=total?'('+(total-done)+')':'';
+  const by={};items.forEach(i=>(by[i.r]=by[i.r]||[]).push(i));
+  let h=RAYONS.filter(r=>by[r]).map(r=>`<div class="ray"><h3>${r}</h3>${by[r].sort((a,b)=>(!!ck[a.id]-!!ck[b.id])||a.n.localeCompare(b.n,'fr')).map(i=>`<label class="it${ck[i.id]?' ok':''}"><input type="checkbox" data-ck="${esc(i.id)}"${ck[i.id]?' checked':''}><span class="q">${i.hasQ?esc(fmtQ(i.q,i.u)):''}</span><span class="nm">${esc(i.n)}<small>${esc(i.from.join(', '))}</small></span></label>`).join('')}</div>`).join('');
+  if(ex.length)h+=`<div class="ray"><h3>Ajouts</h3>${ex.map(e=>`<div class="it${e.done?' ok':''}"><input type="checkbox" data-ex="${esc(e.id)}"${e.done?' checked':''} aria-label="${esc(e.t)}"><span class="nm">${esc(e.t)}</span><button class="xdel" data-xdel="${esc(e.id)}" aria-label="Retirer ${esc(e.t)}">×</button></div>`).join('')}</div>`;
+  $('#co').innerHTML=h||`<div class="empty" style="margin-top:14px">Choisissez des recettes dans le planning de la semaine : leurs ingrédients s’ajoutent ici automatiquement.</div>`}
+function render(){const s=S.settings;$('#foyer').textContent=`Foyer : ${s.adultes} adulte${s.adultes>1?'s':''}, ${s.enfants} enfant${s.enfants>1?'s':''}`;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
+  renderWeek();renderRecs();renderCourses()}
+
+/* ---------- feuilles ---------- */
+const ov=$('#ov'),sh=$('#sheet');
+function openS(html){sh.innerHTML='<button class="ic x" data-close aria-label="Fermer">×</button>'+html;ov.classList.add('on');sh.scrollTop=0;const f=sh.querySelector('[autofocus]');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
+const closeS=()=>{ov.classList.remove('on');sh.innerHTML=''};
+ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))closeS()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeS()});
+const seg=(name,val)=>`<div class="seg" data-seg="${name}">${Object.entries(POUR).map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${k===val}">${l}</button>`).join('')}</div>`;
+const segVal=n=>sh.querySelector(`[data-seg="${n}"] [aria-pressed=true]`)?.dataset.v||'tous';
+sh.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(b){b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+const dayLabel=dk=>{const d=pD(dk);return JL[(d.getDay()+6)%7]+' '+d.getDate()+' '+MOIS[d.getMonth()]};
+function addEntry(dk,sl,e){const m=clone(S.menus[dk]);(m[sl]=m[sl]||[]).push(e);save('menus',dk,m)}
+
+function pickSheet(dk,sl){const sname=SLOTS.find(s=>s[0]===sl)[1];
+  openS(`<h3>${esc(dayLabel(dk))} · ${sname}</h3><div class="fld"><span>Pour qui ?</span>${seg('pour','tous')}</div>
+  <input id="pq" type="search" placeholder="Chercher une recette" aria-label="Chercher une recette"><div class="plist" id="pl"></div>
+  <div class="fld"><span>Ou un repas sans recette</span><div style="display:flex;gap:8px"><input id="ptx" placeholder="Cantine, restes, pizza…"><button class="btn" id="pfree">Ajouter</button></div></div>`);
+  const draw=()=>{const q=key($('#pq').value);const l=Object.entries(S.recipes).filter(([,r])=>!q||key(r.name).includes(q)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'));
+    $('#pl').innerHTML=l.length?l.map(([id,r])=>`<button data-pick="${esc(id)}">${esc(r.name)} <small class="mut">${esc(r.cat||'')}</small></button>`).join(''):`<p class="mut">Aucune recette. Créez-en dans l’onglet Recettes, ou ajoutez un repas libre ci-dessous.</p>`};
+  draw();$('#pq').addEventListener('input',draw);
+  $('#pl').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;addEntry(dk,sl,{rid:b.dataset.pick,pour:segVal('pour')});closeS();toast('Ajouté au menu')});
+  $('#pfree').addEventListener('click',()=>{const t=$('#ptx').value.trim();if(!t)return;addEntry(dk,sl,{txt:t,pour:segVal('pour')});closeS()})}
+
+function chipSheet(dk,sl,j){const e=(S.menus[dk]?.[sl]||[])[j];if(!e)return;const r=e.rid&&S.recipes[e.rid];
+  openS(`<h3>${esc(r?r.name:e.txt||'Recette supprimée')}</h3><p class="mut">${esc(dayLabel(dk))} · ${SLOTS.find(s=>s[0]===sl)[1]}</p><div class="fld"><span>Pour qui ?</span>${seg('pour',e.pour)}</div>
+  <div class="acts">${r?'<button class="btn" id="cview">Voir la recette</button>':''}<button class="btn pri" id="cok">Enregistrer</button><button class="btn dan" id="cdel">Retirer du menu</button></div>`);
+  const upd=fn=>{const m=clone(S.menus[dk]);fn(m[sl]);const emp=SLOTS.every(([k])=>!(m[k]||[]).length);save('menus',dk,emp?null:m);closeS()};
+  $('#cok').onclick=()=>upd(a=>{a[j].pour=segVal('pour')});
+  $('#cdel').onclick=()=>upd(a=>a.splice(j,1));
+  if(r)$('#cview').onclick=()=>viewRec(e.rid)}
+
+function viewRec(id){const r=S.recipes[id];if(!r)return;let p=r.portions||4;
+  openS(`<h3>${esc(r.name)}</h3><p class="mut">${esc(r.cat||'')}${r.time?' · '+r.time+' min':''}</p>
+  <div class="step"><button class="ic" data-st="-1" aria-label="Moins de portions">−</button><b id="vp">${p}</b><span>portions</span><button class="ic" data-st="1" aria-label="Plus de portions">+</button></div>
+  <ul class="ing" id="vi"></ul>${r.steps?`<h4>Préparation</h4><ol class="steps">${r.steps.split(/\n+/).filter(s=>s.trim()).map(s=>`<li>${esc(s.replace(/^\d+[.)]\s*/,''))}</li>`).join('')}</ol>`:''}${r.notes?`<p class="mut">${esc(r.notes)}</p>`:''}
+  <div class="fld"><span>Ajouter au menu</span><div class="row"><input type="date" id="vd" value="${ymd(new Date())}" aria-label="Jour"><select id="vs" aria-label="Repas">${SLOTS.map(([k,l])=>`<option value="${k}"${k==='soir'?' selected':''}>${l}</option>`).join('')}</select></div><div style="margin-top:8px">${seg('vpour','tous')}</div></div>
+  <div class="acts"><button class="btn pri" id="vadd">Ajouter au menu</button><button class="btn" id="vedit">Modifier</button></div>`);
+  const draw=()=>{$('#vp').textContent=p;const f=p/(r.portions||4);$('#vi').innerHTML=(r.ingredients||[]).map(g=>`<li><b>${g.q!=null?esc(fmtQ(g.q*f,g.u)):''}</b><span>${esc(g.n)}</span></li>`).join('')};draw();
+  sh.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{p=Math.max(1,p+ +b.dataset.st);draw()});
+  $('#vadd').onclick=()=>{const d=$('#vd').value;if(!d)return;addEntry(d,$('#vs').value,{rid:id,pour:segVal('vpour')});closeS();toast('Ajouté le '+dayLabel(d))};
+  $('#vedit').onclick=()=>editRec(id)}
+
+function editRec(id){const r=id?S.recipes[id]:{name:'',cat:'Plat',portions:4,time:'',ingredients:[],steps:'',notes:''};
+  openS(`<h3>${id?'Modifier la recette':'Nouvelle recette'}</h3><form id="rf">
+  <label class="fld"><span>Nom</span><input id="rn" required value="${esc(r.name)}" placeholder="Gratin de pâtes au jambon" autofocus></label>
+  <div class="row"><label class="fld"><span>Catégorie</span><select id="rc">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${c}</option>`).join('')}</select></label>
+  <label class="fld"><span>Portions</span><input id="rp" type="number" min="1" inputmode="numeric" value="${r.portions||4}"></label>
+  <label class="fld"><span>Temps (min)</span><input id="rt" type="number" min="0" inputmode="numeric" value="${esc(r.time)}"></label></div>
+  <label class="fld"><span>Ingrédients — un par ligne</span><textarea id="ri" rows="7" placeholder="250 g de pâtes&#10;2 tranches de jambon&#10;20 cl de crème&#10;1 c. à s. d'huile&#10;sel, poivre">${esc((r.ingredients||[]).map(ingLine).join('\n'))}</textarea><small class="mut">Écrivez la quantité au début : « 200 g farine », « 3 œufs », « 1/2 citron ». Les quantités sont recalculées pour votre foyer.</small></label>
+  <label class="fld"><span>Préparation — une étape par ligne</span><textarea id="rs" rows="6">${esc(r.steps)}</textarea></label>
+  <label class="fld"><span>Note (facultatif)</span><input id="rno" value="${esc(r.notes)}" placeholder="Les enfants adorent, sans oignon"></label>
+  <div class="acts"><button class="btn pri">Enregistrer</button>${id?'<button type="button" class="btn dan" id="rdel">Supprimer</button>':''}</div></form>`);
+  $('#rf').addEventListener('submit',e=>{e.preventDefault();const name=$('#rn').value.trim();if(!name)return;
+    const nid=id||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    save('recipes',nid,{name,cat:$('#rc').value,portions:Math.max(1,parseInt($('#rp').value)||4),time:parseInt($('#rt').value)||'',ingredients:$('#ri').value.split('\n').map(parseIng).filter(Boolean),steps:$('#rs').value.trim(),notes:$('#rno').value.trim(),updated:Date.now()});
+    viewRec(nid);toast('Recette enregistrée')});
+  if(id)$('#rdel').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){save('recipes',id,null);closeS();toast('Recette supprimée')}else{b.dataset.sure=1;b.textContent='Confirmer la suppression'}}}
+
+function settingsSheet(){const s=S.settings,ss=sess();
+  openS(`<h3>Mon foyer</h3><p class="mut">Sert à calculer les quantités de la liste de courses.</p>
+  <div class="row"><label class="fld"><span>Adultes</span><input id="sa" type="number" min="0" inputmode="numeric" value="${s.adultes}"></label>
+  <label class="fld"><span>Enfants</span><input id="se" type="number" min="0" inputmode="numeric" value="${s.enfants}"></label></div>
+  <label class="fld"><span>Une part enfant vaut</span><select id="sp">${[[.5,'½ portion adulte'],[.75,'¾ de portion adulte'],[1,'1 portion entière']].map(([v,l])=>`<option value="${v}"${v==s.part?' selected':''}>${l}</option>`).join('')}</select></label>
+  <div class="acts"><button class="btn pri" id="sok">Enregistrer</button></div>
+  <h3 style="margin-top:28px">Sauvegarde en ligne</h3><p class="mut" id="cst">${esc(cMsg)}</p>
+  ${ss?`<p>Connecté : <b>${esc(ss.email||'')}</b></p>
+  <div class="fld"><span>Code pour Claude</span><p class="mut" style="margin:0 0 6px">Donnez ce code à Claude : il pourra ajouter des recettes et des menus directement dans l’appli.</p><input readonly id="ccode" value="${esc(ss.uid||'')}"></div>
+  <div class="acts"><button class="btn" id="cCode">Copier le code</button><button class="btn" id="cList">Copier mes recettes pour Claude</button></div>
+  <div class="acts"><button class="btn" id="cSync">Synchroniser</button><button class="btn dan" id="cOut">Se déconnecter</button></div>`
+  :`<p class="mut">Même compte que l’appli « Mes mots de la semaine ». Une fois connecté, vos recettes et menus sont sauvegardés et retrouvés sur l’iPhone et l’ordinateur.</p>
+  ${seg2()}<label class="fld"><span>E-mail</span><input id="cEmail" type="email" autocomplete="username" inputmode="email"></label>
+  <label class="fld"><span>Mot de passe</span><input id="cPass" type="password" autocomplete="current-password"></label>
+  <label class="fld" id="cP2" hidden><span>Mot de passe (encore)</span><input id="cPass2" type="password" autocomplete="new-password"></label>
+  <div class="acts"><button class="btn pri" id="cGo">Se connecter</button></div>`}`);
+  $('#sok').onclick=()=>{save('settings','main',{adultes:Math.max(0,parseInt($('#sa').value)||0),enfants:Math.max(0,parseInt($('#se').value)||0),part:parseFloat($('#sp').value)||.75});toast('Foyer enregistré')};
+  const cp=(t,ok)=>navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast('Copie impossible ici'));
+  if(ss){$('#cCode').onclick=()=>cp(ss.uid,'Code copié');$('#cSync').onclick=cloudSync;
+    $('#cList').onclick=()=>cp('Mes recettes :\n'+Object.values(S.recipes).sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(r=>'- '+r.name+' ('+r.cat+')').join('\n'),'Liste copiée');
+    $('#cOut').onclick=()=>{setSess(null);localStorage.removeItem('recettes__uid');cStat('none');settingsSheet()};return}
+  let m='login';sh.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{m=b.dataset.cm;sh.querySelectorAll('[data-cm]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#cP2').hidden=m!=='signup';$('#cGo').textContent=m==='signup'?'Créer mon compte':'Se connecter'});
+  $('#cGo').onclick=async()=>{const e=$('#cEmail').value.trim(),p=$('#cPass').value;if(!e||!p){cStat('err','Entrez votre e-mail et votre mot de passe.');return}
+    if(m==='signup'){if(p.length<6){cStat('err','Le mot de passe doit faire au moins 6 caractères.');return}if(p!==$('#cPass2').value){cStat('err','Les deux mots de passe sont différents.');return}}
+    $('#cGo').disabled=true;cStat('busy');
+    try{if(m==='signup'){const j=await sbSignup(e,p);
+        if(j.access_token){sessFrom(j);settingsSheet();await cloudSync()}
+        else if(j.user&&Array.isArray(j.user.identities)&&!j.user.identities.length||Array.isArray(j.identities)&&!j.identities.length)cStat('err','Ce compte existe déjà : choisissez « J’ai déjà un compte ».');
+        else cStat('err','Compte créé ! Cliquez sur le lien reçu par e-mail (regardez aussi les indésirables), puis connectez-vous ici.')}
+      else{await sbAuth('password',{email:e,password:p});settingsSheet();await cloudSync()}}
+    catch(err){const t=err.message||'';cStat('err',/rate limit/i.test(t)?'Trop d’essais : réessayez dans une heure.':/already|registered/i.test(t)?'Ce compte existe déjà : connectez-vous.':/not confirmed/i.test(t)?'Confirmez d’abord votre adresse avec le lien reçu par e-mail.':/invalid/i.test(t)?'E-mail ou mot de passe incorrect.':'Problème : '+t)}
+    finally{const g=$('#cGo');if(g)g.disabled=false}}}
+const seg2=()=>`<div class="seg"><button type="button" data-cm="login" aria-pressed="true">J’ai déjà un compte</button><button type="button" data-cm="signup" aria-pressed="false">Créer un compte</button></div>`;
+
+/* ---------- événements ---------- */
+const setCourses=fn=>{const c=clone(S.courses[wk()]);c.checked=c.checked||{};c.extras=c.extras||[];fn(c);save('courses',wk(),c)};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-wk],[data-add],[data-chip],[data-rec],[data-cat],[data-act],[data-xdel]');if(!t||sh.contains(t))return;const d=t.dataset;
+  if(d.tab){tab=d.tab;document.body.dataset.tab=tab;render();scrollTo({top:0})}
+  else if(d.wk!=null){week=d.wk==='0'?monday(new Date()):addD(week,7*d.wk);render()}
+  else if(d.add){const[a,b]=d.add.split('|');pickSheet(a,b)}
+  else if(d.chip){const[a,b,c]=d.chip.split('|');chipSheet(a,b,+c)}
+  else if(d.rec)viewRec(d.rec);
+  else if(d.cat!=null){cat=d.cat;renderRecs()}
+  else if(d.xdel)setCourses(c=>{c.extras=c.extras.filter(x=>x.id!==d.xdel)});
+  else if(d.act==='newRec')editRec(null);
+  else if(d.act==='settings')settingsSheet();
+  else if(d.act==='uncheck')setCourses(c=>{c.checked={};c.extras.forEach(x=>x.done=false)});
+  else if(d.act==='copy'){const c=S.courses[wk()]||{},ck=c.checked||{},by={};shopping().filter(i=>!ck[i.id]).forEach(i=>(by[i.r]=by[i.r]||[]).push(i));
+    let txt='Courses — '+$('#coT').textContent.split(' · ')[0]+'\n';RAYONS.filter(r=>by[r]).forEach(r=>{txt+='\n'+r+'\n'+by[r].map(i=>'- '+(i.hasQ?fmtQ(i.q,i.u)+' ':'')+i.n).join('\n')+'\n'});
+    (c.extras||[]).filter(x=>!x.done).forEach((x,k)=>{txt+=(k?'':'\nAjouts\n')+'- '+x.t+'\n'});
+    navigator.clipboard.writeText(txt).then(()=>toast('Liste copiée'),()=>toast('Copie impossible ici'))}});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.ck)setCourses(c=>{if(e.target.checked)c.checked[d.ck]=true;else delete c.checked[d.ck]});
+  else if(d.ex)setCourses(c=>{const x=c.extras.find(x=>x.id===d.ex);if(x)x.done=e.target.checked})});
+$('#q').addEventListener('input',renderRecs);
+$('#xform').addEventListener('submit',e=>{e.preventDefault();const t=$('#xin').value.trim();if(!t)return;$('#xin').value='';setCourses(c=>c.extras.push({id:Date.now().toString(36),t,done:false}))});
+
+/* ---------- sauvegarde en ligne (Supabase, même base que « Mes mots ») ---------- */
+const SB_URL='https://ovinprmtvcgruulxvunq.supabase.co',SB_KEY='sb_publishable_3eWx5gt-g7p5_Y_BnJrI8g_db6GsDoM',SB_T='recettes_sauvegarde',SB_BOX='recettes_boite';
+const APP_URL='https://bananaspeak-commits.github.io/recettes-menus/';
+const sess=()=>{try{return JSON.parse(localStorage.getItem('recettes__sess')||'null')}catch(e){return null}};
+const setSess=x=>{try{x?localStorage.setItem('recettes__sess',JSON.stringify(x)):localStorage.removeItem('recettes__sess')}catch(e){}};
+const sessFrom=j=>{const x={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id,email:j.user&&j.user.email};setSess(x);return x};
+async function sbAuth(grant,body){const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok){if(grant==='refresh_token'&&r.status<500)setSess(null);throw new Error(j.error_description||j.msg||j.message||('Erreur '+r.status))}return sessFrom(j)}
+async function sbSignup(email,password){const r=await fetch(SB_URL+'/auth/v1/signup?redirect_to='+encodeURIComponent(APP_URL),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('Erreur '+r.status));return j}
+async function tok(){let s=sess();if(!s)throw new Error('none');if(Date.now()>s.exp-120000)s=await sbAuth('refresh_token',{refresh_token:s.rt});return s}
+const H=s=>({apikey:SB_KEY,Authorization:'Bearer '+s.at,'Content-Type':'application/json'});
+let cTimer=null,cBusy=false,cMsg='';
+function cStat(kind,txt){const t=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  cMsg={ok:'Sauvegardé en ligne à '+t,busy:'Synchronisation…',off:'Hors connexion : l’envoi se fera dès que possible.',none:'Pas encore connecté : les données restent sur cet appareil. Touchez « Foyer » pour vous connecter.',err:txt||'Problème de sauvegarde en ligne.'}[kind];
+  const e=$('#cst');if(e)e.textContent=cMsg;note(kind==='ok'||kind==='busy'?'':cMsg)}
+const snap=()=>({recipes:S.recipes,menus:S.menus,courses:S.courses,settings:S.settings,majAt:S.majAt});
+function applyCloud(d){for(const k of['recipes','menus','courses','settings'])if(d[k])S[k]=d[k];S.majAt=d.majAt||Date.now();lsSave();render()}
+async function cloudPush(keep){if(!sess())return;try{const s=await tok();
+  const r=await fetch(SB_URL+'/rest/v1/'+SB_T+'?on_conflict=user_id',{method:'POST',keepalive:!!keep,headers:Object.assign(H(s),{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({user_id:s.uid,data:snap(),updated_at:new Date().toISOString()})});
+  if(!r.ok)throw new Error('Erreur '+r.status);cStat('ok')}catch(e){cStat(navigator.onLine===false||e instanceof TypeError?'off':'err','Problème de sauvegarde en ligne ('+e.message+').')}}
+function cloudLater(){if(!sess())return;clearTimeout(cTimer);cTimer=setTimeout(()=>{cTimer=null;cloudPush()},1200)}
+const isDate=d=>/^\d{4}-\d\d-\d\d$/.test(d);
+function importPayload(p,n){if(!p||typeof p!=='object')return;const map={};
+  const byName=nm=>Object.keys(S.recipes).find(id=>key(S.recipes[id].name)===key(nm));
+  for(const r of p.recettes||[]){const name=r&&String(r.name||r.nom||'').trim();if(!name)continue;
+    const id=(r.id&&S.recipes[r.id]?r.id:byName(name))||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+    const ings=(r.ingredients||[]).map(g=>typeof g==='string'?parseIng(g):g&&g.n?{q:g.q??null,u:g.u||'',n:String(g.n),r:g.r||guessR(g.n)}:null).filter(Boolean);
+    S.recipes[id]={name,cat:CATS.includes(r.cat)?r.cat:'Plat',portions:Math.max(1,parseInt(r.portions)||4),time:parseInt(r.time||r.temps)||'',ingredients:ings,steps:Array.isArray(r.steps)?r.steps.join('\n'):String(r.steps||r.etapes||''),notes:String(r.notes||''),updated:Date.now()};
+    if(r.id)map[r.id]=id;map[key(name)]=id;n.r++}
+  for(const d of p.vider_jours||[])if(isDate(d))delete S.menus[d];
+  for(const m of p.menus||[]){if(!m||!isDate(m.date))continue;const sl=SLOTS.some(s=>s[0]===m.repas)?m.repas:'soir',pour=POUR[m.pour]?m.pour:'tous';
+    let e=null;if(m.recette){const rid=map[m.recette]||map[key(m.recette)]||(S.recipes[m.recette]?m.recette:byName(m.recette));if(rid)e={rid,pour}}
+    if(!e&&(m.texte||m.recette))e={txt:String(m.texte||m.recette),pour};if(!e)continue;
+    const day=S.menus[m.date]=clone(S.menus[m.date]),a=day[sl]=day[sl]||[];
+    if(!a.some(x=>(e.rid&&x.rid===e.rid||e.txt&&x.txt===e.txt)&&x.pour===e.pour)){a.push(e);n.m++}}}
+async function cloudSync(){if(!sess()){cStat('none');return}if(cBusy)return;cBusy=true;cStat('busy');
+  try{const s=await tok();
+    const r=await fetch(SB_URL+'/rest/v1/'+SB_T+'?select=data&user_id=eq.'+s.uid,{headers:H(s)});if(!r.ok)throw new Error('Erreur '+r.status);
+    const rows=await r.json(),cloud=rows[0]&&rows[0].data,linked=localStorage.getItem('recettes__uid')===s.uid;
+    if(cloud&&(!linked||(cloud.majAt||0)>S.majAt))applyCloud(cloud);
+    localStorage.setItem('recettes__uid',s.uid);
+    let dirty=!cloud||S.majAt>(cloud.majAt||0);
+    const b=await fetch(SB_URL+'/rest/v1/'+SB_BOX+'?select=id,payload&target=eq.'+s.uid+'&order=id',{headers:H(s)});
+    if(b.ok){const items=await b.json();if(items.length){const n={r:0,m:0};items.forEach(it=>importPayload(it.payload,n));S.majAt=Date.now();lsSave();render();dirty=true;
+      await fetch(SB_URL+'/rest/v1/'+SB_BOX+'?id=in.('+items.map(i=>+i.id).join(',')+')',{method:'DELETE',headers:H(s)});
+      toast(`Claude a ajouté ${n.r} recette${n.r>1?'s':''} et ${n.m} repas`)}}
+    if(dirty)await cloudPush();else cStat('ok')}
+  catch(e){cStat(navigator.onLine===false||e instanceof TypeError?'off':'err',e.message==='none'?'':'Problème de sauvegarde en ligne ('+e.message+').')}finally{cBusy=false}}
+(async()=>{const h=location.hash||'';if(!/access_token=|error_description=/.test(h))return;const q=new URLSearchParams(h.slice(1));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(q.get('error_description')){toast('Lien expiré : connectez-vous dans « Foyer ».');return}
+  try{const at=q.get('access_token');const u=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+at}}).then(r=>r.json());
+    sessFrom({access_token:at,refresh_token:q.get('refresh_token'),expires_in:+q.get('expires_in')||3600,user:u});toast('Compte confirmé !');cloudSync()}catch(e){}})();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cTimer){clearTimeout(cTimer);cTimer=null;cloudPush(true)}else if(document.visibilityState==='visible')cloudSync()});
+window.addEventListener('online',cloudSync);
+lsLoad();render();cloudSync();
+}
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>
